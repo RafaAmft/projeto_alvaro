@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aceleradora Digital MS — Método Álvaro Marzochi (Protótipo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f1115;
+      --bg-elev: #161920;
+      --bg-card: #1b1f28;
+      --bg-hover: #222733;
+      --border: #2a303d;
+      --border-strong: #3a4254;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --red: #dc2626;
+      --red-hover: #ef4444;
+      --red-soft: rgba(220, 38, 38, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.14);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+    .hidden { display: none !important; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.16s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--red); color: #fff; }
+    .btn-primary:hover { background: var(--red-hover); transform: translateY(-1px); }
+    .btn-secondary { background: var(--bg-card); color: var(--text); border-color: var(--border-strong); }
+    .btn-secondary:hover { background: var(--bg-hover); border-color: #525d75; }
+    .btn-ghost { background: transparent; color: var(--text-muted); border-color: transparent; }
+    .btn-ghost:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+    .btn-sm { padding: 7px 12px; font-size: 12.5px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .badge-red { background: var(--red-soft); color: #fca5a5; border: 1px solid rgba(220,38,38,0.28); }
+    .badge-amber { background: var(--amber-soft); color: #fcd34d; border: 1px solid rgba(245,158,11,0.28); }
+    .badge-green { background: var(--green-soft); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.28); }
+    .badge-blue { background: var(--blue-soft); color: #93c5fd; border: 1px solid rgba(59,130,246,0.28); }
+    .badge-neutral { background: rgba(255,255,255,0.06); color: var(--text-muted); border: 1px solid var(--border); }
+
+    /* ==================== LANDING PAGE ==================== */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 17, 21, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .brand-mark {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background: var(--red);
+      box-shadow: 0 0 12px rgba(220, 38, 38, 0.7);
+      flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+    .nav-links a { color: inherit; text-decoration: none; transition: color 0.15s; }
+    .nav-links a:hover { color: var(--text); }
+
+    .hero {
+      padding: 64px 0 56px;
+      border-bottom: 1px solid var(--border);
+      background: radial-gradient(circle at 80% 10%, rgba(220, 38, 38, 0.11), transparent 45%);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .hero h1 {
+      font-size: clamp(30px, 4.2vw, 48px);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      margin: 16px 0 18px;
+    }
+    .hero h1 span { color: var(--red-hover); }
+    .hero p.lead {
+      font-size: 16.5px;
+      color: var(--text-muted);
+      max-width: 580px;
+      margin-bottom: 26px;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-size: 12.5px;
+      color: var(--text-dim);
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .hero-meta strong { color: var(--text-muted); }
+
+    /* Hero Snapshot Card */
+    .snapshot-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .snapshot-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red-hover);
+      display: inline-block;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.2);
+    }
+    .algo-bar-wrap { margin: 12px 0 16px; }
+    .algo-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .algo-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      overflow: hidden;
+      display: flex;
+    }
+    .algo-bar-right { width: 78%; background: var(--red); }
+    .algo-bar-left { width: 22%; background: #3f485c; }
+    .mini-feed-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .mini-feed-item h4 { font-size: 13px; font-weight: 700; margin: 6px 0 4px; }
+    .mini-feed-item p { font-size: 12px; color: var(--text-muted); }
+
+    /* Sections */
+    .section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+    .section-header { max-width: 680px; margin-bottom: 32px; }
+    .section-header h2 {
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 10px 0 8px;
+    }
+    .section-header p { color: var(--text-muted); font-size: 15px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--red-hover);
+      margin-bottom: 10px;
+    }
+    .card h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .card p { font-size: 13.5px; color: var(--text-muted); }
+
+    .cta-box {
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.16), rgba(22, 25, 32, 0.95) 60%);
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      border-radius: 16px;
+      padding: 36px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    footer {
+      padding: 28px 0;
+      font-size: 12.5px;
+      color: var(--text-dim);
+      text-align: center;
+    }
+
+    /* ==================== APP SHELL ==================== */
+    .app-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 17, 21, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .app-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: calc(100vh - 60px);
+    }
+    .sidebar {
+      background: var(--bg-elev);
+      border-right: 1px solid var(--border);
+      padding: 18px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sidebar-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      padding: 8px 12px 4px;
+    }
+    .tab-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { background: var(--bg-card); color: var(--text); }
+    .tab-btn.active {
+      background: var(--red-soft);
+      color: #fff;
+      border-color: rgba(220, 38, 38, 0.38);
+    }
+    .tab-count {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      color: var(--text-muted);
+    }
+    .tab-btn.active .tab-count { background: var(--red); color: #fff; }
+
+    .app-main {
+      padding: 26px 28px 60px;
+      max-width: 1060px;
+      width: 100%;
+    }
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .page-head h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .page-head p { font-size: 13.5px; color: var(--text-muted); margin-top: 4px; }
+
+    /* Filters */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .filter-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-pill:hover { border-color: var(--border-strong); color: var(--text); }
+    .filter-pill.active { background: var(--text); color: #0f1115; border-color: var(--text); }
+
+    /* Radar Cards */
+    .radar-list { display: flex; flex-direction: column; gap: 14px; }
+    .radar-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      transition: border-color 0.15s;
+    }
+    .radar-card:hover { border-color: var(--border-strong); }
+    .radar-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .radar-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .heat-score {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--amber);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .radar-card h3 { font-size: 16.5px; font-weight: 700; margin-bottom: 10px; }
+    .radar-bullets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .radar-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .radar-box strong {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .radar-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Script Studio */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+    }
+    .input:focus, select:focus { border-color: var(--red-hover); }
+
+    .tse-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .tse-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .tse-item input { margin-top: 3px; accent-color: var(--green); }
+
+    .script-block {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--red);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .script-block.amber { border-left-color: var(--amber); }
+    .script-block.blue { border-left-color: var(--blue); }
+    .script-block.green { border-left-color: var(--green); }
+    .script-block-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .script-block p { font-size: 14px; color: var(--text); line-height: 1.55; }
+
+    /* Clinic / Videos */
+    .progress-bar-bg {
+      height: 10px;
+      background: var(--bg-card);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--red), var(--amber));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .feedback-note {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    .feedback-time {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--amber-soft);
+      color: #fcd34d;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    /* Party Dashboard */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+    .kpi-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--text-muted); }
+    .kpi-value { font-size: 26px; font-weight: 800; margin: 6px 0 4px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12px; color: #6ee7b7; }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+    th {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+      background: rgba(255,255,255,0.02);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .bar-chart-row { margin-bottom: 12px; }
+    .bar-chart-row:last-child { margin-bottom: 0; }
+    .bar-chart-meta { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+
+    /* Teleprompter Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-box {
+      background: #0b0d10;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      max-width: 720px;
+      width: 100%;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .teleprompter-viewport {
+      height: 320px;
+      overflow-y: auto;
+      padding: 28px 32px;
+      font-size: 24px;
+      line-height: 1.55;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      background: #1f2430;
+      color: #fff;
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--green);
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Responsive */
+    @media (max-width: 920px) {
+      .hero-grid, .grid-3, .grid-4, .radar-bullets, .studio-grid, .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .app-layout { grid-template-columns: 1fr; }
+      .sidebar {
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 10px 12px;
+      }
+      .sidebar-label { display: none; }
+      .tab-btn { width: auto; white-space: nowrap; }
+      .app-main { padding: 20px 16px 48px; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== VIEW 1: LANDING PAGE ==================== -->
+  <div id="view-landing">
+    <nav class="nav">
+      <div class="container nav-inner">
+        <div class="brand">
+          <span class="brand-mark"></span>
+          <span>MÉTODO ÁLVARO MARZOCHI</span>
+        </div>
+        <div class="nav-links">
+          <a href="#problema">O Diagnóstico</a>
+          <a href="#como-funciona">Como Funciona</a>
+          <a href="#partidos">Para Partidos</a>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openApp('radar')">
+          Acessar Demonstração →
+        </button>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="badge badge-red">● ACELERADORA DIGITAL • MATO GROSSO DO SUL</div>
+          <h1>O algoritmo já nasce <span>jogando contra</span>. Aprenda a furar a bolha e transformar pauta em voto.</h1>
+          <p class="lead">
+            Programa de formação prática em comunicação digital liderado por <strong>Álvaro Marzochi</strong>, apoiado por uma plataforma própria de radar de pautas, roteiros curtos e clínica semanal de vídeos — feito para pré-candidatos e lideranças progressistas em territórios conservadores.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="openApp('radar')">
+              Testar a Plataforma (Demo) →
+            </button>
+            <button class="btn btn-secondary" onclick="openApp('partido')">
+              Ver Painel do Partido
+            </button>
+          </div>
+          <div class="hero-meta">
+            <span><strong>Formato:</strong> Turmas fechadas (3 ou 6 meses)</span>
+            <span><strong>Foco:</strong> Pré-candidatos, mandatos e assessorias</span>
+            <span><strong>Base:</strong> Mato Grosso do Sul → Brasil</span>
+          </div>
+        </div>
+
+        <!-- Snapshot editorial -->
+        <div class="snapshot-card">
+          <div class="snapshot-header">
+            <span style="display:flex;align-items:center;gap:8px;font-weight:700;">
+              <span class="pulse-dot"></span> INTELIGÊNCIA DE NARRATIVAS • MS
+            </span>
+            <span class="mono" style="color:var(--text-dim);">LIVE DEMO</span>
+          </div>
+
+          <div class="algo-bar-wrap">
+            <div class="algo-bar-label">
+              <span>Conta zerada no Instagram (Experimento)</span>
+              <strong style="color:#fca5a5;">78% direita no feed inicial</strong>
+            </div>
+            <div class="algo-bar">
+              <div class="algo-bar-right"></div>
+              <div class="algo-bar-left"></div>
+            </div>
+          </div>
+
+          <div class="mini-feed-item">
+            <span class="badge badge-red">🔥 96/100 • Furando a Bolha</span>
+            <h4>Escala 6x1: como falar com quem trabalha no comércio de Campo Grande e Dourados</h4>
+            <p>Ângulo direto de 60s sem jargão acadêmico + checklist TSE incluído.</p>
+          </div>
+
+          <div class="mini-feed-item">
+            <span class="badge badge-amber">⚠️ Alerta Contranarrativa MS</span>
+            <h4>Cortes sobre impostos e IR circulando no WhatsApp do interior</h4>
+            <p>Resposta rápida com dados checados pronta para gravar em 10 minutos.</p>
+          </div>
+
+          <button class="btn btn-secondary" style="width:100%;margin-top:14px;" onclick="openApp('radar')">
+            Abrir Radar Completo na Demo →
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <section id="problema" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge badge-neutral">O DIAGNÓSTICO</span>
+          <h2>Por que a comunicação tradicional não funciona em estados conservadores?</h2>
+          <p>Não falta gente boa nem projeto no campo progressista — falta método diário, leitura rápida de algoritmo e tradução para a vida real de quem mora no MS.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-num mono">01 / ASSIMETRIA</div>
+            <h3>O algoritmo não é neutro</h3>
+            <p>Como mostrado na prática, o feed padrão já empurra narrativas conservadoras. Quem posta "card institucional" vira invisível.</p>
+          </div>
+          <div class="card">
+            <div class="card-num mono">02 / LINGUAGEM</div>
+            <h3>Bolha não ganha eleição</h3>
+            <p>No Mato Grosso do Sul, repetir jargão de eixo RJ-SP afasta o eleitor médio. O segredo é conectar pauta nacional com a rua e o bolso da cidade.</p>
+          </div>
+          <div class="card">
+            <div class="card-num mono">03 / SAZONALIDADE</div>
+            <h3>Acordar em agosto é tarde</h3>
+            <p>Base digital não nasce em 45 dias de campanha. Pré-candidatos precisam criar constância semanal agora, com acompanhamento real.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="como-funciona" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge badge-neutral">O MÉTODO + PLATAFORMA</span>
+          <h2>Mentoria humana do Álvaro + tecnologia nos bastidores</h2>
+          <p>O aluno não trava na frente da câmera e o mentor não perde tempo operacional. Tudo roda num fluxo simples de 4 etapas.</p>
+        </div>
+        <div class="grid-4">
+          <div class="card">
+            <div class="card-num mono">ETAPA 01</div>
+            <h3>Radar BR + MS</h3>
+            <p>Pautas quentes monitoradas em tempo real, com fatos checados e ângulos prontos para resposta rápida.</p>
+          </div>
+          <div class="card">
+            <div class="card-num mono">ETAPA 02</div>
+            <h3>Roteiro Expresso</h3>
+            <p>Estrutura de vídeo de 60s adaptada à cidade do candidato, com teleprompter e checklist de regras do TSE.</p>
+          </div>
+          <div class="card">
+            <div class="card-num mono">ETAPA 03</div>
+            <h3>Clínica Semanal</h3>
+            <p>Os alunos enviam os links dos vídeos e recebem feedback cirúrgico do Álvaro com marcação de tempo.</p>
+          </div>
+          <div class="card">
+            <div class="card-num mono">ETAPA 04</div>
+            <h3>Painel do Partido</h3>
+            <p>Relatório de adesão, volume de vídeos no ar e evolução da turma — transparência total para o diretório.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="partidos" class="section" style="border-bottom:none;">
+      <div class="container">
+        <div class="cta-box">
+          <div style="max-width:600px;">
+            <span class="badge badge-amber" style="margin-bottom:10px;">TURMAS FECHADAS • DIRETÓRIOS &amp; FUNDAÇÕES</span>
+            <h2 style="font-size:26px;font-weight:800;margin-bottom:8px;">Veja a plataforma funcionando por dentro</h2>
+            <p style="color:var(--text-muted);font-size:14.5px;">
+              Navegue livremente pelo protótipo: filtre pautas do MS, gere um roteiro adaptado para Campo Grande ou Dourados, teste o teleprompter e confira o painel de resultados para o partido.
+            </p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button class="btn btn-primary" onclick="openApp('radar')">Entrar na Plataforma →</button>
+            <button class="btn btn-secondary" onclick="openApp('partido')">Visão do Partido</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="container">
+        Protótipo demonstrativo interativo • Aceleradora Digital MS (Dados simulados para validação de produto)
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== VIEW 2: APP INTERATIVO ==================== -->
+  <div id="view-app" class="hidden">
+    <div class="app-topbar">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div class="brand">
+          <span class="brand-mark"></span>
+          <span>BASE DIGITAL MS</span>
+        </div>
+        <span class="badge badge-neutral" style="display:inline-flex;">Turma Piloto • Demo</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="btn btn-ghost btn-sm" onclick="closeApp()">← Voltar à Landing</button>
+      </div>
+    </div>
+
+    <div class="app-layout">
+      <aside class="sidebar">
+        <div class="sidebar-label">Área do Pré-Candidato</div>
+        <button class="tab-btn active" id="nav-radar" onclick="switchTab('radar')">
+          <span>📡 Radar de Pautas</span>
+          <span class="tab-count">5</span>
+        </button>
+        <button class="tab-btn" id="nav-roteiro" onclick="switchTab('roteiro')">
+          <span>🎬 Roteiro Expresso</span>
+          <span class="tab-count">60s</span>
+        </button>
+        <button class="tab-btn" id="nav-clinica" onclick="switchTab('clinica')">
+          <span>🎯 Clínica de Vídeos</span>
+          <span class="tab-count" id="nav-clinica-count">3</span>
+        </button>
+
+        <div class="sidebar-label" style="margin-top:12px;">Gestão Institucional</div>
+        <button class="tab-btn" id="nav-partido" onclick="switchTab('partido')">
+          <span>📊 Visão do Partido</span>
+          <span class="tab-count">MS</span>
+        </button>
+      </aside>
+
+      <main class="app-main">
+
+        <!-- ===== TAB 1: RADAR DE PAUTAS ===== -->
+        <section id="tab-radar">
+          <div class="page-head">
+            <div>
+              <h1>Radar de Pautas Quentes (BR + MS)</h1>
+              <p>Alimentado pelo motor de monitoramento de narrativas. Escolha uma pauta e transforme em vídeo em 10 minutos.</p>
+            </div>
+            <span class="badge badge-green">● Atualizado há 18 min</span>
+          </div>
+
+          <div class="filter-row">
+            <button class="filter-pill active" onclick="filterRadar('all', this)">Todas (5)</button>
+            <button class="filter-pill" onclick="filterRadar('ms', this)">Mato Grosso do Sul</button>
+            <button class="filter-pill" onclick="filterRadar('contra', this)">Contranarrativa</button>
+            <button class="filter-pill" onclick="filterRadar('nacional', this)">Nacional</button>
+          </div>
+
+          <div id="radar-container" class="radar-list"></div>
+        </section>
+
+        <!-- ===== TAB 2: ROTEIRO EXPRESSO ===== -->
+        <section id="tab-roteiro" class="hidden">
+          <div class="page-head">
+            <div>
+              <h1>Roteiro Expresso "Fura-Algoritmo"</h1>
+              <p>Adapte a pauta para a sua cidade no MS, revise o checklist do TSE e grave direto no teleprompter.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" onclick="copyScript()">📋 Copiar Roteiro</button>
+              <button class="btn btn-primary btn-sm" onclick="openTeleprompter()">▶ Abrir Teleprompter</button>
+            </div>
+          </div>
+
+          <div class="studio-grid">
+            <div class="card">
+              <div class="field">
+                <label for="sel-pauta">Pauta do Radar</label>
+                <select id="sel-pauta" onchange="renderScript()"></select>
+              </div>
+              <div class="field">
+                <label for="sel-cidade">Sua Cidade / Base no MS</label>
+                <select id="sel-cidade" onchange="renderScript()">
+                  <option value="Campo Grande">Campo Grande</option>
+                  <option value="Dourados">Dourados</option>
+                  <option value="Três Lagoas">Três Lagoas</option>
+                  <option value="Corumbá">Corumbá</option>
+                  <option value="Ponta Porã">Ponta Porã</option>
+                  <option value="Mato Grosso do Sul">Interior / Todo o MS</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sel-tom">Tom da Fala</label>
+                <select id="sel-tom" onchange="renderScript()">
+                  <option value="popular">Conversa de Rua / Popular</option>
+                  <option value="jornalistico">Jornalístico / Didático</option>
+                  <option value="direto">Direto &amp; Contranarrativa</option>
+                </select>
+              </div>
+
+              <div style="padding-top:12px;border-top:1px solid var(--border);margin-top:16px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                  <strong style="font-size:12.5px;">⚖️ Checklist TSE (Pré-Campanha)</strong>
+                  <span id="tse-status" class="badge badge-green">Seguro</span>
+                </div>
+                <div class="tse-list">
+                  <label class="tse-item"><input type="checkbox" checked onchange="checkTSE()" /> Sem pedido explícito de voto</label>
+                  <label class="tse-item"><input type="checkbox" checked onchange="checkTSE()" /> Dados e fontes checados</label>
+                  <label class="tse-item"><input type="checkbox" checked onchange="checkTSE()" /> Sem IA sintética sem rotulagem</label>
+                  <label class="tse-item"><input type="checkbox" checked onchange="checkTSE()" /> Publicação orgânica no perfil próprio</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" id="script-output"></div>
+          </div>
+        </section>
+
+        <!-- ===== TAB 3: CLÍNICA DE VÍDEOS ===== -->
+        <section id="tab-clinica" class="hidden">
+          <div class="page-head">
+            <div>
+              <h1>Missão Semanal &amp; Clínica de Vídeos</h1>
+              <p>Entregue seus vídeos da semana e receba análise direta do Álvaro na mentoria ao vivo.</p>
+            </div>
+            <span class="badge badge-amber">🔥 Sequência: 3 semanas seguidas</span>
+          </div>
+
+          <div class="card" style="margin-bottom:18px;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+              <div>
+                <strong style="font-size:15px;">Meta da Semana (07/12 – 13/12)</strong>
+                <div style="font-size:13px;color:var(--text-muted);" id="meta-text">1 de 2 vídeos entregues • Próxima Clínica ao vivo: Quinta-feira, 20h</div>
+              </div>
+              <span class="badge badge-blue" id="meta-badge">50% concluído</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="meta-bar" style="width:50%;"></div>
+            </div>
+
+            <form onsubmit="submitVideo(event)" style="display:grid;grid-template-columns:1.2fr 1fr 140px auto;gap:10px;margin-top:16px;">
+              <input class="input" id="vid-title" required placeholder="Título / tema do vídeo gravado..." />
+              <input class="input" id="vid-url" required placeholder="Link do Reel / TikTok / Short..." />
+              <select id="vid-plat">
+                <option value="Instagram Reels">Instagram</option>
+                <option value="TikTok">TikTok</option>
+                <option value="YouTube Shorts">Shorts</option>
+              </select>
+              <button type="submit" class="btn btn-primary">Enviar Vídeo</button>
+            </form>
+          </div>
+
+          <div id="clinic-list" class="radar-list"></div>
+        </section>
+
+        <!-- ===== TAB 4: VISÃO DO PARTIDO ===== -->
+        <section id="tab-partido" class="hidden">
+          <div class="page-head">
+            <div>
+              <h1>Painel de Impacto — Visão do Partido (MS)</h1>
+              <p>Relatório consolidado da Turma Piloto Estadual (90 dias) para acompanhamento de base e prestação de contas.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="showToast('Relatório institucional PDF (simulação) pronto para prestação de contas!')">
+              📄 Exportar Relatório PDF
+            </button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Pré-candidatos Ativos</div>
+              <div class="kpi-value">28 / 32</div>
+              <div class="kpi-sub">87,5% de adesão semanal</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Vídeos Publicados (MS)</div>
+              <div class="kpi-value">164</div>
+              <div class="kpi-sub">+48 na última quinzena</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Alcance Orgânico Médio</div>
+              <div class="kpi-value">+142%</div>
+              <div class="kpi-sub">vs. mês anterior ao programa</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Municípios Cobertos</div>
+              <div class="kpi-value">14</div>
+              <div class="kpi-sub">Capital + polos do interior</div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:18px;">
+            <h3 style="font-size:15px;margin-bottom:14px;">Pautas com maior tração orgânica no MS</h3>
+            <div class="bar-chart-row">
+              <div class="bar-chart-meta"><span>Escala 6x1 &amp; Trabalhador do Comércio</span><strong class="mono">412 mil views</strong></div>
+              <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:92%;"></div></div>
+            </div>
+            <div class="bar-chart-row">
+              <div class="bar-chart-meta"><span>Preço dos Alimentos &amp; Cesta Básica no MS</span><strong class="mono">318 mil views</strong></div>
+              <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:74%;"></div></div>
+            </div>
+            <div class="bar-chart-row">
+              <div class="bar-chart-meta"><span>Contranarrativa: Isenção de IR até R$ 5 mil</span><strong class="mono">265 mil views</strong></div>
+              <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:62%;"></div></div>
+            </div>
+            <div class="bar-chart-row">
+              <div class="bar-chart-meta"><span>Recursos do SUS / Novo PAC nas UPAs</span><strong class="mono">189 mil views</strong></div>
+              <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:45%;"></div></div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pré-Candidato(a) (Demo)</th>
+                  <th>Cidade (MS)</th>
+                  <th>Vídeos (90d)</th>
+                  <th>Consistência</th>
+                  <th>Crescimento</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Camila Nogueira</strong></td>
+                  <td>Campo Grande</td>
+                  <td class="mono">24</td>
+                  <td>100% (12 sem)</td>
+                  <td style="color:#6ee7b7;font-weight:700;">+215%</td>
+                  <td><span class="badge badge-green">Destaque</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Marcos Tavares</strong></td>
+                  <td>Dourados</td>
+                  <td class="mono">19</td>
+                  <td>91% (11 sem)</td>
+                  <td style="color:#6ee7b7;font-weight:700;">+168%</td>
+                  <td><span class="badge badge-green">Ativo</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Lúcia Ferreira</strong></td>
+                  <td>Três Lagoas</td>
+                  <td class="mono">16</td>
+                  <td>83% (10 sem)</td>
+                  <td style="color:#6ee7b7;font-weight:700;">+134%</td>
+                  <td><span class="badge badge-green">Ativo</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Rafael Mendonça</strong></td>
+                  <td>Corumbá</td>
+                  <td class="mono">11</td>
+                  <td>66% (8 sem)</td>
+                  <td style="color:#fcd34d;font-weight:700;">+78%</td>
+                  <td><span class="badge badge-amber">Acompanhamento</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Beatriz Soares</strong></td>
+                  <td>Ponta Porã</td>
+                  <td class="mono">14</td>
+                  <td>75% (9 sem)</td>
+                  <td style="color:#6ee7b7;font-weight:700;">+112%</td>
+                  <td><span class="badge badge-green">Ativo</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Teleprompter Modal -->
+  <div id="teleprompter-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong style="font-size:14px;">🎥 Teleprompter — Modo Gravação</strong>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="btn btn-primary btn-sm" id="tp-play-btn" onclick="toggleTeleprompterScroll()">▶ Iniciar Rolagem</button>
+          <button class="btn btn-secondary btn-sm" onclick="closeTeleprompter()">Fechar</button>
+        </div>
+      </div>
+      <div id="teleprompter-text" class="teleprompter-viewport"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const pautas = [
+      {
+        id: 'escala-6x1',
+        category: ['nacional', 'contra'],
+        badges: [
+          { text: 'Nacional', cls: 'badge-blue' },
+          { text: 'Fura a Bolha', cls: 'badge-red' },
+          { text: '✅ Fatos Checados', cls: 'badge-green' }
+        ],
+        heat: '96/100 • Viralizando',
+        title: 'Fim da escala 6x1: como falar direto com quem trabalha no comércio e serviços',
+        oque: 'Cortes de trabalhadores relatando exaustão no domingo estão furando a bolha até em perfis conservadores.',
+        fato: 'Mais de 60% das vagas formais no comércio e supermercados operam em 6x1 sem ganho real de produtividade.',
+        angulo: 'Evite jargão sindical. Fale do tempo com a família no domingo, do mercado e do shopping da sua cidade.',
+        scripts: {
+          popular: {
+            gancho: 'Você já parou pra pensar em quem trabalha o domingo inteiro em {cidade} e só tem um dia na semana pra lavar roupa, ir ao médico e ver a família?',
+            fato: 'Muita gente tenta assustar dizendo que acabar com a escala 6x1 vai quebrar tudo. Diziam a mesma coisa quando criaram o 13º salário e as férias — e o Brasil não quebrou.',
+            local: 'Aqui em {cidade}, quem segura o comércio, o supermercado e o atendimento de pé merece descanso digno, não viver só pra trabalhar e pagar boleto.',
+            cta: 'Você trabalha ou tem alguém na família na escala 6x1 aqui em {cidade}? Comenta aqui embaixo como é a sua rotina.'
+          },
+          jornalistico: {
+            gancho: 'Três números que quase ninguém mostra no debate sobre o fim da escala 6x1 — e que mudam a conversa.',
+            fato: 'Estudos de produtividade mostram que jornadas exaustivas aumentam afastamentos por saúde mental e rotatividade, gerando custo até para o pequeno empresário.',
+            local: 'Em {cidade}, a transição precisa ser inteligente: proteger o trabalhador do comércio e criar suporte real para o pequeno comerciante local.',
+            cta: 'Salva esse vídeo pra mandar no grupo da família e comenta: na sua área, dá pra organizar uma escala mais humana?'
+          },
+          direto: {
+            gancho: 'É muito fácil defender a escala 6x1 quando quem fala isso nunca pegou ônibus lotado num domingo às 6 da manhã.',
+            fato: 'Enquanto deputados que trabalham 3 dias por semana dizem que o trabalhador não pode descansar, quem move a economia mal consegue ver os filhos acordados.',
+            local: 'Aqui em {cidade} a gente sabe o peso dessa rotina. Defender o fim da 6x1 não é coisa de esquerda ou direita — é respeito por quem trabalha.',
+            cta: 'Concorda ou discorda? Deixa sua opinião sincera nos comentários que eu vou responder todo mundo.'
+          }
+        }
+      },
+      {
+        id: 'ir-5mil',
+        category: ['ms', 'contra'],
+        badges: [
+          { text: 'Mato Grosso do Sul', cls: 'badge-amber' },
+          { text: '⚠️ Contranarrativa', cls: 'badge-red' },
+          { text: '✅ Fatos Checados', cls: 'badge-green' }
+        ],
+        heat: '91/100 • Resposta Rápida',
+        title: 'Onda de cortes sobre "impostos e isenção de IR" nos grupos de WhatsApp do MS',
+        oque: 'Vídeos curtos da oposição estão circulando forte no interior do MS dizendo que "vão taxar a classe média".',
+        fato: 'A faixa de isenção até R$ 5 mil beneficia diretamente professores, enfermeiros, comerciários e servidores de MS.',
+        angulo: 'Use conta de padaria: quanto sobra no bolso por mês pra quem ganha entre R$ 3 mil e R$ 5 mil na sua cidade.',
+        scripts: {
+          popular: {
+            gancho: 'Chegou no seu WhatsApp em {cidade} aquele vídeo dizendo que a reforma do Imposto de Renda vai pesar no seu bolso? Calma que eu te mostro a conta real.',
+            fato: 'Quem ganha até 5 mil reais por mês passa a ficar isento. A compensação vem de quem ganha acima de 50 mil por mês e hoje paga proporcionalmente menos imposto que uma professora.',
+            local: 'Pensa no comércio de {cidade}: quando sobra dinheiro no bolso do trabalhador todo mês, esse dinheiro vai direto pro mercado, pra farmácia e pro bairro.',
+            cta: 'Manda esse vídeo praquele parente que recebeu a versão distorcida no grupo — e comenta se você acha justo quem ganha 50 mil pagar a mesma alíquota.'
+          },
+          jornalistico: {
+            gancho: 'Vamos checar em 45 segundos o que é fato e o que é fake sobre a isenção do Imposto de Renda até 5 mil reais.',
+            fato: 'Hoje, quem recebe salário na folha paga até 27,5% retido na fonte, enquanto grandes lucros e dividendos têm alíquota zero. A mudança corrige essa distorção.',
+            local: 'Para milhares de famílias trabalhadoras em {cidade}, isso significa alívio direto no orçamento mensal e mais dinheiro girando na economia local.',
+            cta: 'Ficou com dúvida em algum número? Escreve nos comentários que eu trago a tabela detalhada no próximo vídeo.'
+          },
+          direto: {
+            gancho: 'Estão espalhando medo nos grupos de {cidade} sobre o Imposto de Renda porque quem ganha mais de 50 mil por mês não quer pagar a conta.',
+            fato: 'Simples assim: se você ganha até 5 mil reais, você ganha alívio no bolso. Quem está desesperado fazendo vídeo contra não está defendendo o trabalhador.',
+            local: 'Aqui em {cidade}, professor, técnico de enfermagem e comerciário carregam o imposto nas costas há décadas. Já passou da hora de virar esse jogo.',
+            cta: 'Você acha justo quem ganha 5 mil pagar mais imposto proporcional que um milionário? Responde aqui embaixo.'
+          }
+        }
+      },
+      {
+        id: 'cesta-basica-ms',
+        category: ['ms', 'contra'],
+        badges: [
+          { text: 'Mato Grosso do Sul', cls: 'badge-amber' },
+          { text: 'Pauta de Bolso', cls: 'badge-red' }
+        ],
+        heat: '94/100 • Alta Tração',
+        title: 'Preço dos alimentos no MS: conectando agricultura familiar, estoque e mesa cheia',
+        oque: 'Vídeos no supermercado sempre geram alto engajamento e comentários espontâneos.',
+        fato: 'O MS produz alimentos em escala, mas a comida que vai pra mesa do trabalhador vem principalmente da agricultura familiar local.',
+        angulo: 'Não brigue com o agro — valorize o pequeno produtor do MS e proponha feiras diretas e apoio logístico.',
+        scripts: {
+          popular: {
+            gancho: 'A gente mora num dos estados que mais produzem alimento no Brasil — então por que fazer compra do mês em {cidade} ainda pesa tanto?',
+            fato: 'Porque grande parte da produção vai pra exportação, enquanto quem coloca verdura, leite e feijão na nossa mesa é o pequeno produtor da agricultura familiar, que precisa de apoio e crédito.',
+            local: 'Em {cidade}, fortalecer a compra direta da agricultura familiar para escolas e feiras de bairro barateia a comida e deixa o dinheiro rodando aqui dentro.',
+            cta: 'Qual item subiu mais no mercado que você vai em {cidade}? Comenta aqui que eu quero mapear isso com vocês.'
+          },
+          jornalistico: {
+            gancho: 'Por que um estado campeão no agronegócio ainda tem cesta básica cara? A resposta está na cadeia curta de alimentos.',
+            fato: 'Quando o município compra da agricultura familiar via PAA e PNAE, o alimento chega mais fresco, sem atravessador e com preço mais estável.',
+            local: 'Aqui em {cidade}, temos potencial enorme nos assentamentos e chácaras da região para abastecer os bairros com comida mais barata.',
+            cta: 'Você costuma comprar em feira de produtor local em {cidade}? Conta nos comentários qual feira você indica.'
+          },
+          direto: {
+            gancho: 'Fazer vídeo revoltado no supermercado é fácil — difícil é apresentar solução real pro preço da comida em {cidade}.',
+            fato: 'Enquanto ficam só apontando o dedo na internet, o caminho concreto existe: recompor estoques reguladores e investir pesado na agricultura familiar que abastece a cidade.',
+            local: 'Quem mora em {cidade} não quer briga ideológica no mercado, quer carne, arroz e verdura cabendo no salário no fim do mês.',
+            cta: 'Concorda que a política precisa sair da briga vazia e focar no preço da comida? Comenta aqui.'
+          }
+        }
+      },
+      {
+        id: 'saude-upas-ms',
+        category: ['ms'],
+        badges: [
+          { text: 'Mato Grosso do Sul', cls: 'badge-amber' },
+          { text: 'Serviço Público', cls: 'badge-blue' }
+        ],
+        heat: '88/100 • Pauta Local',
+        title: 'Fila nas UPAs e exames: onde estão os recursos federais do SUS que chegaram no MS?',
+        oque: 'Saúde é consistentemente o tema #1 de reclamação nas cidades sul-mato-grossenses.',
+        fato: 'O Novo PAC Saúde e o programa Mais Acesso a Especialistas enviaram recursos diretos para municípios do MS.',
+        angulo: 'Fiscalização propositiva: mostrar que o recurso existe e cobrar transparência na ponta.',
+        scripts: {
+          popular: {
+            gancho: 'Quanto tempo você ou alguém da sua família já esperou por um exame ou consulta especialista aqui em {cidade}?',
+            fato: 'Muita gente não sabe, mas existem recursos federais carimbados chegando pro SUS justamente pra zerar fila de exames e equipar postos de saúde.',
+            local: 'A pergunta que a gente precisa fazer em {cidade} é simples: esse dinheiro está chegando no posto do seu bairro ou está parado na burocracia?',
+            cta: 'Qual posto de saúde ou UPA de {cidade} está precisando de atenção urgente? Escreve o nome do bairro nos comentários.'
+          },
+          jornalistico: {
+            gancho: 'Você sabia que existe verba federal específica para reduzir filas de exames no SUS em {cidade}?',
+            fato: 'O programa de redução de filas financia pacotes completos de diagnóstico, evitando que o paciente espere meses entre uma consulta e um exame.',
+            local: 'Acompanhar de perto como a gestão municipal de {cidade} executa esses repasses é papel de quem quer melhorar a saúde de verdade.',
+            cta: 'Salva esse vídeo e compartilha com quem está esperando exame na rede pública.'
+          },
+          direto: {
+            gancho: 'Na hora de gravar propaganda bonita tudo funciona, mas quem madruga na fila da UPA em {cidade} sabe a realidade.',
+            fato: 'Dinheiro do SUS federal está sendo repassado. O que não pode é faltar transparência e gestão na ponta enquanto o paciente espera meses por um ultrassom.',
+            local: 'Aqui em {cidade}, saúde tem que ser prioridade de verdade, com fiscalização no bairro e cobrança firme.',
+            cta: 'Como foi o último atendimento que você teve na saúde pública em {cidade}? Relata aqui embaixo.'
+          }
+        }
+      },
+      {
+        id: 'conta-luz-credito',
+        category: ['nacional'],
+        badges: [
+          { text: 'Nacional', cls: 'badge-blue' },
+          { text: 'Utilidade Pública', cls: 'badge-green' }
+        ],
+        heat: '82/100 • Alto Compartilhamento',
+        title: 'Tarifa Social de Energia e crédito para MEI: serviço útil que gera compartilhamento',
+        oque: 'Vídeos de utilidade pública ("como conferir se você tem direito") têm taxa altíssima de salvamento e envio no WhatsApp.',
+        fato: 'Milhares de famílias no MS têm direito à Tarifa Social na conta de luz e não sabem que o benefício pode ser ativado pelo CadÚnico.',
+        angulo: 'Tutorial rápido em 3 passos — constrói autoridade positiva fora da briga partidária.',
+        scripts: {
+          popular: {
+            gancho: 'Se a conta de luz aí na sua casa em {cidade} veio pesada, presta atenção nesses 30 segundos porque você pode ter direito a desconto e nem sabia.',
+            fato: 'Famílias inscritas no CadÚnico com renda dentro dos critérios têm direito à Tarifa Social de Energia Elétrica, com descontos significativos direto na fatura.',
+            local: 'Aqui em {cidade}, basta manter o CadÚnico atualizado no CRAS do seu bairro e conferir o número do NIS junto à concessionária.',
+            cta: 'Envia esse vídeo pra alguém em {cidade} que precisa economizar na conta de luz esse mês!'
+          },
+          jornalistico: {
+            gancho: 'Serviço rápido: como verificar em 2 minutos se sua família tem direito à Tarifa Social de Energia.',
+            fato: 'O benefício é garantido por lei federal para inscritos no CadÚnico e beneficiários do BPC, mas muita gente perde por cadastro desatualizado.',
+            local: 'Procure o CRAS mais próximo em {cidade} com documento e conta de luz em mãos para regularizar.',
+            cta: 'Salva esse vídeo para consultar depois e compartilha nos grupos do seu bairro.'
+          },
+          direto: {
+            gancho: 'Política útil de verdade é colocar informação que economiza dinheiro no seu bolso hoje, não só aparecer de 2 em 2 anos.',
+            fato: 'Milhares de famílias têm direito ao desconto da Tarifa Social na conta de luz e ninguém avisa.',
+            local: 'Se você mora em {cidade} e tem CadÚnico ou BPC, verifica hoje mesmo sua situação no CRAS.',
+            cta: 'Quer mais vídeos de serviço útil como esse? Comenta "QUERO" aqui embaixo.'
+          }
+        }
+      }
+    ];
+
+    let clinicVideos = [
+      {
+        title: 'Resposta rápida sobre fila de exames no bairro Aero Rancho',
+        platform: 'Instagram Reels',
+        url: 'instagram.com/reel/demo-01',
+        status: 'Analisado pelo Álvaro',
+        statusCls: 'badge-green',
+        date: 'Entregue há 2 dias',
+        feedbacks: [
+          { time: '0:03', text: 'Corta o "olá pessoal, tudo bem?" — entra direto na pergunta sobre a fila da UPA. Você ganha 40% de retenção só nisso.' },
+          { time: '0:44', text: 'Excelente fechamento citando o bairro! Na próxima, olha firme pra lente e pede pro pessoal comentar qual bairro precisa de atenção.' }
+        ]
+      },
+      {
+        title: 'Explicando a isenção de IR até 5 mil em 50 segundos',
+        platform: 'TikTok',
+        url: 'tiktok.com/@demo/video/02',
+        status: '⭐ Destaque da Semana',
+        statusCls: 'badge-amber',
+        date: 'Entregue semana passada',
+        feedbacks: [
+          { time: '0:01', text: 'Gancho matador! Ritmo muito bom e legenda fácil de ler no celular. Vamos usar esse vídeo como exemplo na Clínica de quinta.' }
+        ]
+      },
+      {
+        title: 'Escala 6x1 no comércio local — primeiro rascunho',
+        platform: 'Instagram Reels',
+        url: 'instagram.com/reel/demo-03',
+        status: 'Na fila da Live de Quinta',
+        statusCls: 'badge-blue',
+        date: 'Entregue ontem',
+        feedbacks: []
+      }
+    ];
+
+    let currentFilter = 'all';
+    let weeklyDelivered = 1;
+    let tpInterval = null;
+
+    function openApp(tab) {
+      document.getElementById('view-landing').classList.add('hidden');
+      document.getElementById('view-app').classList.remove('hidden');
+      window.scrollTo(0, 0);
+      switchTab(tab || 'radar');
+    }
+
+    function closeApp() {
+      document.getElementById('view-app').classList.add('hidden');
+      document.getElementById('view-landing').classList.remove('hidden');
+      window.scrollTo(0, 0);
+    }
+
+    function switchTab(tab) {
+      ['radar', 'roteiro', 'clinica', 'partido'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+    }
+
+    function filterRadar(cat, el) {
+      currentFilter = cat;
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      if (el) el.classList.add('active');
+      renderRadar();
+    }
+
+    function renderRadar() {
+      const container = document.getElementById('radar-container');
+      const filtered = currentFilter === 'all'
+        ? pautas
+        : pautas.filter(p => p.category.includes(currentFilter));
+
+      container.innerHTML = filtered.map(p => `
+        <article class="radar-card">
+          <div class="radar-top">
+            <div class="radar-tags">
+              ${p.badges.map(b => `<span class="badge ${b.cls}">${b.text}</span>`).join('')}
+            </div>
+            <div class="heat-score mono">🔥 ${p.heat}</div>
+          </div>
+          <h3>${p.title}</h3>
+          <div class="radar-bullets">
+            <div class="radar-box"><strong>O que está rodando</strong>${p.oque}</div>
+            <div class="radar-box"><strong>Fato checado</strong>${p.fato}</div>
+            <div class="radar-box"><strong>Ângulo pro MS</strong>${p.angulo}</div>
+          </div>
+          <div class="radar-footer">
+            <span style="font-size:12px;color:var(--text-dim);">Tempo estimado de gravação: 10 min • Formato: Reels / TikTok / Shorts</span>
+            <button class="btn btn-primary btn-sm" onclick="usePautaInScript('${p.id}')">
+              Gerar Roteiro Expresso →
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function usePautaInScript(pautaId) {
+      document.getElementById('sel-pauta').value = pautaId;
+      renderScript();
+      switchTab('roteiro');
+      showToast('Pauta carregada no Roteiro Expresso!');
+    }
+
+    function getCurrentScriptParts() {
+      const pautaId = document.getElementById('sel-pauta').value;
+      const cidade = document.getElementById('sel-cidade').value;
+      const tom = document.getElementById('sel-tom').value;
+      const p = pautas.find(x => x.id === pautaId) || pautas[0];
+      const s = p.scripts[tom];
+      const replaceCity = str => str.replace(/\{cidade\}/g, cidade);
+      return {
+        title: p.title,
+        cidade,
+        gancho: replaceCity(s.gancho),
+        fato: replaceCity(s.fato),
+        local: replaceCity(s.local),
+        cta: replaceCity(s.cta)
+      };
+    }
+
+    function renderScript() {
+      const s = getCurrentScriptParts();
+      document.getElementById('script-output').innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">
+          <div>
+            <span class="badge badge-neutral">Adaptado para: ${s.cidade}</span>
+          </div>
+          <span class="mono" style="font-size:12px;color:var(--text-dim);">Duração estimada: ~55s</span>
+        </div>
+
+        <div class="script-block">
+          <div class="script-block-head"><span>1. Gancho (Prende o scroll)</span><span class="mono">00–03s</span></div>
+          <p>${s.gancho}</p>
+        </div>
+
+        <div class="script-block amber">
+          <div class="script-block-head"><span>2. Fato / Contraponto</span><span class="mono">03–25s</span></div>
+          <p>${s.fato}</p>
+        </div>
+
+        <div class="script-block blue">
+          <div class="script-block-head"><span>3. Ponte Local (${s.cidade})</span><span class="mono">25–45s</span></div>
+          <p>${s.local}</p>
+        </div>
+
+        <div class="script-block green">
+          <div class="script-block-head"><span>4. Chamada / CTA (Acorda o algoritmo)</span><span class="mono">45–60s</span></div>
+          <p>${s.cta}</p>
+        </div>
+      `;
+    }
+
+    function checkTSE() {
+      const checks = Array.from(document.querySelectorAll('.tse-item input'));
+      const allChecked = checks.every(c => c.checked);
+      const badge = document.getElementById('tse-status');
+      badge.textContent = allChecked ? 'Seguro' : 'Revisar';
+      badge.className = 'badge ' + (allChecked ? 'badge-green' : 'badge-amber');
+    }
+
+    function copyScript() {
+      const s = getCurrentScriptParts();
+      const text = `[GANCHO 0-3s]\n${s.gancho}\n\n[FATO / CONTRAPONTO 3-25s]\n${s.fato}\n\n[PONTE LOCAL - ${s.cidade} 25-45s]\n${s.local}\n\n[CTA 45-60s]\n${s.cta}`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => showToast('Roteiro copiado para a área de transferência!'));
+      } else {
+        showToast('Roteiro pronto para uso!');
+      }
+    }
+
+    function openTeleprompter() {
+      const s = getCurrentScriptParts();
+      const vp = document.getElementById('teleprompter-text');
+      vp.innerHTML = `
+        <p style="color:#fca5a5;margin-bottom:24px;">${s.gancho}</p>
+        <p style="margin-bottom:24px;">${s.fato}</p>
+        <p style="color:#93c5fd;margin-bottom:24px;">${s.local}</p>
+        <p style="color:#6ee7b7;margin-bottom:80px;">${s.cta}</p>
+      `;
+      vp.scrollTop = 0;
+      document.getElementById('teleprompter-modal').classList.remove('hidden');
+    }
+
+    function toggleTeleprompterScroll() {
+      const vp = document.getElementById('teleprompter-text');
+      const btn = document.getElementById('tp-play-btn');
+      if (tpInterval) {
+        clearInterval(tpInterval);
+        tpInterval = null;
+        btn.textContent = '▶ Iniciar Rolagem';
+      } else {
+        btn.textContent = '⏸ Pausar Rolagem';
+        tpInterval = setInterval(() => {
+          vp.scrollTop += 1;
+          if (vp.scrollTop + vp.clientHeight >= vp.scrollHeight) {
+            clearInterval(tpInterval);
+            tpInterval = null;
+            btn.textContent = '▶ Reiniciar';
+          }
+        }, 35);
+      }
+    }
+
+    function closeTeleprompter() {
+      if (tpInterval) { clearInterval(tpInterval); tpInterval = null; }
+      document.getElementById('tp-play-btn').textContent = '▶ Iniciar Rolagem';
+      document.getElementById('teleprompter-modal').classList.add('hidden');
+    }
+
+    function renderClinic() {
+      document.getElementById('nav-clinica-count').textContent = clinicVideos.length;
+      document.getElementById('clinic-list').innerHTML = clinicVideos.map(v => `
+        <div class="radar-card">
+          <div class="radar-top">
+            <div class="radar-tags">
+              <span class="badge ${v.statusCls}">${v.status}</span>
+              <span class="badge badge-neutral">${v.platform}</span>
+            </div>
+            <span style="font-size:12px;color:var(--text-dim);">${v.date}</span>
+          </div>
+          <h3>${v.title}</h3>
+          <div class="mono" style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">🔗 ${v.url}</div>
+          ${v.feedbacks.length ? v.feedbacks.map(f => `
+            <div class="feedback-note">
+              <span class="feedback-time mono">${f.time}</span>
+              <strong>Álvaro:</strong> ${f.text}
+            </div>
+          `).join('') : '<div style="font-size:12.5px;color:var(--text-dim);padding-top:4px;">Aguardando revisão do Álvaro para a Clínica de quinta-feira.</div>'}
+        </div>
+      `).join('');
+    }
+
+    function submitVideo(e) {
+      e.preventDefault();
+      const title = document.getElementById('vid-title').value.trim();
+      const url = document.getElementById('vid-url').value.trim();
+      const platform = document.getElementById('vid-plat').value;
+      if (!title || !url) return;
+
+      clinicVideos.unshift({
+        title,
+        platform,
+        url,
+        status: 'Aguardando análise do Álvaro',
+        statusCls: 'badge-blue',
+        date: 'Enviado agora',
+        feedbacks: []
+      });
+
+      weeklyDelivered = Math.min(2, weeklyDelivered + 1);
+      const pct = Math.round((weeklyDelivered / 2) * 100);
+      document.getElementById('meta-bar').style.width = pct + '%';
+      document.getElementById('meta-text').textContent = `${weeklyDelivered} de 2 vídeos entregues • Próxima Clínica ao vivo: Quinta-feira, 20h`;
+      const badge = document.getElementById('meta-badge');
+      badge.textContent = pct === 100 ? 'Meta batida ✅' : `${pct}% concluído`;
+      if (pct === 100) badge.className = 'badge badge-green';
+
+      document.getElementById('vid-title').value = '';
+      document.getElementById('vid-url').value = '';
+      renderClinic();
+      showToast('Vídeo enviado para a fila da Clínica do Álvaro!');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    // Init
+    (function init() {
+      const sel = document.getElementById('sel-pauta');
+      sel.innerHTML = pautas.map(p => `<option value="${p.id}">${p.title}</option>`).join('');
+      renderRadar();
+      renderScript();
+      renderClinic();
+    })();
+  </script>
+</body>
+</html>
